@@ -73,5 +73,5 @@ with open("story.json", "w", encoding="utf-8") as f:
 with open("tmp/scene_words.json", "w", encoding="utf-8") as f:
     json.dump(word_meta, f)
 
-# Render with the repository's existing block-character renderer and original narration.
-subprocess.run([sys.executable, "render.py", "--audio-segments"], check=True)
+# Render the generated scenes as cinematic 3D Roblox-inspired animation.
+subprocess.run(["blender", "-b", "--python", "scripts/render_blender.py"], check=True)
