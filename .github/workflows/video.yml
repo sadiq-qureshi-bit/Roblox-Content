@@ -27,7 +27,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pillow edge-tts faster-whisper
+          pip install pillow edge-tts 'av<17' faster-whisper
 
       - name: Generate scenes from narration and render
         run: python scripts/generate.py
