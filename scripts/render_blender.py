@@ -65,45 +65,73 @@ def setup_world(night=False):
 def character(name, x, y, mood, idx, duration):
     shirt=PALETTE[idx%len(PALETTE)]
     root=bpy.data.objects.new("CharacterRoot_"+name,None); bpy.context.collection.objects.link(root); root.location=(x,y,0)
+    hairmat=mat("hair_detail_"+str(idx),(.035,.025,.02) if idx%2==0 else (.24,.105,.035))
+    shoe=mat("shoe_"+str(idx),(.025,.03,.045))
+    trim=mat("trim_"+str(idx),(.82,.62,.27),.25,.4)
+    def attach(o):
+        o.parent=root
+        o.matrix_parent_inverse=root.matrix_world.inverted()
+        return o
     def part(label,loc,scale,material,bevel=.12):
-        o=cube(label,(x+loc[0],y+loc[1],loc[2]),scale,material,bevel); o.parent=root; o.matrix_parent_inverse=root.matrix_world.inverted(); return o
-    # Blocky but polished toy-like Roblox proportions.
-    part("torso",(0,0,1.85),(1.05,.55,1.18),shirt,.16)
+        return attach(cube(label,(x+loc[0],y+loc[1],loc[2]),scale,material,bevel))
+    def orb(label,loc,scale,material):
+        o=sphere(label,(x+loc[0],y+loc[1],loc[2]),scale,material)
+        return attach(o)
+    # Tailored torso, neck and head with rounded silhouettes.
+    part("jacket torso",(0,0,1.82),(1.02,.58,1.18),shirt,.20)
+    part("shirt collar",(0,-.315,2.34),(.38,.07,.18),WHITE,.055)
+    part("neck",(0,-.01,2.48),(.34,.34,.34),SKIN,.10)
+    head=orb("sculpted head",(0,-.015,2.93),(.53,.46,.59),SKIN)
+    # Ears and carefully aligned facial features, all parented in character space.
+    for side in (-1,1):
+        orb("ear",(side*.51,-.015,2.94),(.13,.15,.19),SKIN)
+        orb("eye white",(side*.205,-.438,3.04),(.105,.055,.13),WHITE)
+        orb("pupil",(side*.205,-.488,3.035),(.047,.025,.07),DARK)
+        brow=part("expressive eyebrow",(side*.205,-.455,3.235),(.22,.055,.065),hairmat,.025)
+        brow.rotation_euler[1]=(-.20 if mood in ("sad","shock") else .08)*side
+    if mood in ("shock","surprised"):
+        orb("open mouth",(0,-.475,2.72),(.105,.045,.145),DARK)
+    elif mood=="happy":
+        orb("smile",(0,-.47,2.73),(.17,.04,.065),RED)
+    else:
+        mouth=part("mouth",(0,-.47,2.72),(.19,.045,.045),DARK,.02)
+        if mood=="sad": mouth.rotation_euler[1]=math.pi
+    # Hair cap, fringe and side locks.
+    orb("hair cap",(0,.005,3.42),(.55,.48,.23),hairmat)
+    part("hair fringe",(0,-.405,3.30),(.72,.12,.17),hairmat,.09)
+    for side in (-1,1):
+        orb("side hair",(side*.46,-.02,3.12),(.13,.25,.32),hairmat)
+    # Clothing details: seams, buttons, belt, pockets and cuffs.
+    part("jacket seam",(0,-.302,1.86),(.035,.025,.88),trim,.01)
+    for z in (2.12,1.88,1.64):
+        orb("jacket button",(0,-.34,z),(.035,.025,.035),GOLD)
+    for side in (-1,1):
+        part("pocket",(side*.29,-.315,1.88),(.22,.035,.23),shirt,.035)
+        part("cuff",(side*.72,-.01,1.42),(.34,.48,.16),trim,.06)
+    part("belt",(0,-.01,1.20),(.88,.52,.12),DARK,.035)
+    part("belt buckle",(0,-.285,1.20),(.15,.035,.12),GOLD,.02)
+    # Rounded articulated arms and legs, with shoes for a cleaner silhouette.
     limbs=[]
     for side in (-1,1):
-        leg=part("leg",(side*.27,0,.62),(.38,.48,1.05),BLUE,.1)
-        arm=part("sleeve",(side*.72,0,2.0),(.36,.48,.92),shirt,.14)
+        arm=orb("upper arm",(side*.70,0,1.98),(.23,.27,.57),shirt)
+        fore=orb("forearm",(side*.72,-.015,1.52),(.19,.22,.38),shirt)
+        hand=orb("hand",(side*.72,-.035,1.20),(.17,.18,.18),SKIN)
+        leg=orb("trouser leg",(side*.25,0,.62),(.23,.27,.62),BLUE)
+        orb("shoe",(side*.25,-.10,.16),(.27,.42,.18),shoe)
         limbs.append((arm,leg,side))
-        arm.rotation_euler[1]=side*.08
-        part("hand",(side*.73,-.015,1.48),(.29,.34,.3),SKIN,.12)
-        # expressive eyes, brows and cheeks on the front face
-        sphere("eye",(x+side*.19,y-.293,2.78),(.075,.035,.09),WHITE).parent=root
-        sphere("pupil",(x+side*.19,y-.326,2.77),(.035,.02,.05),DARK).parent=root
-        brow=cube("eyebrow",(x+side*.19,y-.31,2.98),(.22,.045,.055),DARK,.025); brow.parent=root
-    head=part("head",(0,-.015,2.72),(.92,.72,.92),SKIN,.18)
-    # Mouth as a simple emotion-specific 3D mark
-    if mood in ("shock","surprised"):
-        sphere("open mouth",(x,y-.39,2.48),(.105,.035,.15),DARK).parent=root
-    elif mood=="happy":
-        sphere("smile",(x,y-.385,2.48),(.16,.035,.055),RED).parent=root
-    else:
-        mouth=cube("mouth",(x,y-.385,2.48),(.2,.035,.045),DARK,.02); mouth.parent=root
-    # Hair cap and side locks
-    hair=mat("hair_"+str(idx),(.055,.035,.025) if idx%2==0 else (.22,.1,.035))
-    part("hair",(0,.005,3.2),(.98,.74,.2),hair,.12)
-    # Character motion: breathing bob + alternating arm and leg swing.
+    # Smooth idle motion plus clear alternating limb swing.
     end=max(2,int(duration*FPS)); mid=max(2,end//2)
-    for f,bob in ((1,0),(mid,.055),(end,0)):
+    for f,bob in ((1,0),(mid,.035),(end,0)):
         root.location.z=bob; root.keyframe_insert(data_path="location",frame=f)
     for arm,leg,side in limbs:
-        for f,phase in ((1,0),(mid,side*.24),(end,0)):
-            arm.rotation_euler[1]=side*.08+phase
+        for f,phase in ((1,0),(mid,side*.30),(end,0)):
+            arm.rotation_euler[1]=side*.04+phase
             arm.keyframe_insert(data_path="rotation_euler",frame=f)
-            leg.rotation_euler[1]=-phase*.55
+            leg.rotation_euler[1]=-phase*.45
             leg.keyframe_insert(data_path="rotation_euler",frame=f)
     if root.animation_data and root.animation_data.action:
         for fc in root.animation_data.action.fcurves:
-            for k in fc.keyframe_points:k.interpolation='SINE'
+            for k in fc.keyframe_points:k.interpolation='BEZIER'
     return root
 
 def environment(kind):
