@@ -166,7 +166,12 @@ def run(*a): subprocess.run(['ffmpeg','-v','error','-y',*a],check=True)
 os.makedirs('tmp',exist_ok=True); clips=[]
 for i,sc in enumerate(S['scenes']):
     wav=f'tmp/{i}.wav'
-    if TEST:
+    if '--audio-segments' in sys.argv:
+        meta=json.load(open('tmp/scene_words.json'))[i]
+        words=[(item[0],item[1]) for item in meta['words']]
+        run('-ss',str(meta['start']),'-to',str(meta['end']),'-i','Roblox 1.mp3','-af','apad=pad_dur=0.25','-ar','44100','-ac','2',wav)
+        dur=max(0.1,(os.path.getsize(wav)-44)/(44100*4))
+    elif TEST:
         ws=sc['text'].split(); words=[(j*0.36,w) for j,w in enumerate(ws)]; dur=len(ws)*0.36+0.3
     else:
         words=asyncio.run(speak(sc['text'],f'tmp/{i}.mp3'))
