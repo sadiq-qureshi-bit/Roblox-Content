@@ -254,9 +254,7 @@ def render_video(story,prepared,tmp:Path):
             for j,ch in enumerate(scene.get("characters",[])):
                 layer=Image.new("RGBA",(W,H),(0,0,0,0)); draw_character(ImageDraw.Draw(layer),ch,t,j+idx*.31)
                 cx=float(ch.get("x",360)); feet=float(ch.get("y",900))
-                sprite=layer.crop((int(cx-112),int(feet-300),int(cx+112),int(feet+20)))
-                factor=1.32
-                sprite=sprite.resize((int(sprite.width*factor),int(sprite.height*factor)),Image.Resampling.LANCZOS)
+                sprite=layer.crop((int(cx-190),int(feet-850),int(cx+190),int(feet+40)))
                 im.paste(sprite,(int(cx-sprite.width/2),int(feet+20-sprite.height)),sprite)
             if scene.get("weather") in ("storm","night_storm"):
                 d=ImageDraw.Draw(im)
@@ -282,3 +280,280 @@ def render_video(story,prepared,tmp:Path):
         "-map","[a]","-c:a","aac","-b:a","96k",str(ambience)],check=True)
     subprocess.run(["ffmpeg","-v","error","-y","-i",str(base),"-i",str(ambience),"-filter_complex","[0:a][1:a]amix=inputs=2:duration=first:weights='1 0.22':normalize=0[a]",
         "-map","0:v:0","-map","[a]","-c:v","copy","-c:a","aac","-b:a","160k","-movflags","+faststart","video.mp4"],check=True)
+
+
+
+# --- Reference-style 2D character animation pass ---
+# This layer intentionally follows the supplied reference's visual language:
+# white oval heads, white tapered torsos, expressive faces, thin black limbs,
+# bright illustrated sets, a fixed title bubble and word-timed subtitles.
+
+def _rr(draw, box, fill, outline=INK, radius=18, width=4):
+    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
+
+def _grad(draw, top, bottom):
+    for yy in range(H):
+        f = yy / max(1, H - 1)
+        draw.line((0, yy, W, yy), fill=tuple(int(top[i]*(1-f)+bottom[i]*f) for i in range(3)))
+
+def _lighthouse_cartoon(d, x, base, scale, t, lit=True):
+    s=scale
+    # rocky island
+    d.polygon([(x-185*s,base),(x-142*s,base-72*s),(x-86*s,base-48*s),
+               (x-35*s,base-120*s),(x+50*s,base-80*s),(x+160*s,base-24*s),
+               (x+190*s,base)], fill=(77,83,91), outline=(24,29,39))
+    # tower and red bands
+    d.polygon([(x-66*s,base),(x-45*s,base-410*s),(x+45*s,base-410*s),
+               (x+66*s,base)], fill=(239,236,220), outline=(27,31,40))
+    for yy in (base-120*s,base-260*s):
+        d.rectangle((x-55*s,yy,x+55*s,yy+22*s),fill=(191,65,58),outline=(35,35,42),width=max(2,int(3*s)))
+    # lantern room
+    _rr(d,(x-62*s,base-458*s,x+62*s,base-405*s),(43,55,72),(20,25,34),7,max(2,int(4*s)))
+    for xx in (-35,-12,12,35):
+        d.line((x+xx*s,base-450*s,x+xx*s,base-410*s),fill=(211,225,222),width=max(2,int(3*s)))
+    d.polygon([(x-70*s,base-458*s),(x,base-500*s),(x+70*s,base-458*s)],fill=(45,50,59),outline=(20,25,32))
+    # rotating light
+    if lit:
+        layer=Image.new("RGBA",(W,H),(0,0,0,0)); ld=ImageDraw.Draw(layer)
+        ang=-.22+math.sin(t*.75)*.72
+        origin=(x,base-435*s); reach=760
+        p1=(origin[0]+math.cos(ang-.11)*reach,origin[1]+math.sin(ang-.11)*reach)
+        p2=(origin[0]+math.cos(ang+.11)*reach,origin[1]+math.sin(ang+.11)*reach)
+        ld.polygon([origin,p1,p2],fill=(255,246,190,42))
+        return layer
+    return None
+
+def draw_scene_background(scene,t):
+    setting=scene.get("setting","island")
+    weather=scene.get("weather","still")
+    storm=weather in ("storm","night_storm")
+    night=weather in ("night_storm","storm") or scene.get("mood") in ("foreboding","mysterious","somber")
+    im=Image.new("RGB",(W,H)); d=ImageDraw.Draw(im)
+
+    if setting in ("lamp_room","quarters"):
+        # Bright, illustrated lighthouse interior: large window, warm wood,
+        # simple furniture and bold clean outlines like the supplied reference.
+        _grad(d,(119,202,221),(244,221,183))
+        d.rectangle((0,0,W,745),fill=(190,226,229))
+        # large window panels looking out to ocean
+        d.rectangle((55,105,665,765),fill=(117,200,221),outline=(35,42,55),width=12)
+        d.rectangle((335,105,350,765),fill=(49,56,70))
+        d.rectangle((55,395,665,409),fill=(49,56,70))
+        # distant island silhouettes
+        d.polygon([(58,540),(145,470),(240,525),(335,465),(430,520),(550,455),(665,510),(665,765),(58,765)],fill=(92,130,135))
+        # sea and window light
+        d.rectangle((58,585,662,762),fill=(73,145,164))
+        for k in range(7):
+            yy=610+k*22
+            d.line((78,yy,640,yy+math.sin(t+k)*4),fill=(170,211,208),width=3)
+        # interior floor with perspective
+        d.rectangle((0,765,W,H),fill=(139,92,68))
+        for xx in range(-200,1000,115):
+            d.line((360,765,xx,H),fill=(81,53,45),width=5)
+        for yy in (875,1000,1130):
+            d.line((0,yy,W,yy+4),fill=(94,61,49),width=4)
+        # left sofa / bench and cushions
+        if setting=="quarters":
+            _rr(d,(30,760,690,1015),(55,91,129),(25,31,43),38,8)
+            _rr(d,(52,720,668,835),(76,115,151),(25,31,43),35,8)
+            _rr(d,(90,790,215,900),(235,185,111),(54,41,39),18,5)
+            _rr(d,(500,790,625,900),(224,205,158),(54,41,39),18,5)
+            # desk and stopped clock
+            _rr(d,(495,525,650,740),(107,76,58),(34,31,35),12,5)
+            d.ellipse((535,430,635,530),fill=(236,225,195),outline=(34,34,41),width=6)
+            d.line((585,480,585,448),fill=(25,28,33),width=5)
+            d.line((585,480,611,480),fill=(25,28,33),width=5)
+            d.ellipse((578,473,592,487),fill=(25,28,33))
+            # neatly made bed
+            _rr(d,(45,560,270,720),(105,91,85),(31,31,37),14,5)
+            d.rectangle((57,590,260,700),fill=(218,216,197),outline=(37,37,41),width=3)
+            _rr(d,(75,570,165,625),(245,238,215),(48,42,39),12,3)
+        else:
+            # lantern equipment and warm brass details
+            _rr(d,(75,685,270,840),(59,68,77),(24,28,36),18,6)
+            d.ellipse((105,635,235,765),fill=(255,224,142),outline=(42,42,44),width=7)
+            d.ellipse((126,655,214,745),fill=(255,248,213),outline=(177,129,62),width=6)
+            for yy in (880,960):
+                d.line((420,yy,670,yy),fill=(55,41,35),width=10)
+            _rr(d,(455,790,650,900),(111,75,52),(37,31,31),10,5)
+            d.rectangle((482,810,620,880),fill=(194,153,95),outline=(40,36,32),width=4)
+        # ceiling beams and wall lamp
+        d.rectangle((0,0,W,90),fill=(231,222,193))
+        for xx in (35,350,685):
+            d.rectangle((xx,0,xx+14,105),fill=(70,64,59))
+        d.ellipse((310,35,410,80),fill=(251,224,154),outline=(63,54,46),width=4)
+
+    elif setting in ("steamer","arrival"):
+        _grad(d,(21,35,63),(86,112,124))
+        # hazy moon and clouds
+        d.ellipse((470,150,610,290),fill=(233,225,193))
+        for k in range(5):
+            xx=(k*190-int(t*8))%900-100
+            d.ellipse((xx,150+k*45,xx+180,225+k*45),fill=(73,83,101))
+        d.rectangle((0,690,W,H),fill=(23,55,76))
+        for k in range(18):
+            yy=720+k*30
+            d.arc((-100,yy,820,yy+55),185,350,fill=(109,166,182),width=3)
+        # ship deck and cabin
+        sx=330+int(math.sin(t*.28)*18)
+        d.polygon([(sx-220,850),(sx+235,850),(sx+175,980),(sx-150,980)],fill=(35,39,48),outline=(16,20,29))
+        _rr(d,(sx-70,710,sx+110,850),(207,204,186),(27,31,39),10,5)
+        d.rectangle((sx-18,625,sx-4,715),fill=(36,41,51))
+        d.line((sx-10,640,sx-145,720),fill=(221,219,203),width=5)
+        for xx in (sx-45,sx+5,sx+58):
+            d.ellipse((xx,770,xx+20,790),fill=(255,221,135))
+        _lighthouse_cartoon(d,610,760,.55,t,False)
+
+    else:
+        _grad(d,(31,48,76) if night else (118,190,220),(103,126,133) if night else (227,216,187))
+        # distant storm clouds and a pale moon
+        for k in range(6):
+            xx=(k*165-int(t*(13 if storm else 5)))%900-100
+            yy=115+(k%3)*90
+            d.ellipse((xx,yy,xx+195,yy+90),fill=(60,72,91) if night else (166,187,190))
+            d.ellipse((xx+35,yy-35,xx+130,yy+70),fill=(60,72,91) if night else (166,187,190))
+        if night:
+            d.ellipse((535,145,625,235),fill=(235,229,199))
+        # sea
+        d.rectangle((0,700,W,H),fill=(20,48,68) if night else (60,135,157))
+        for k in range(19):
+            yy=720+k*29
+            pts=[]
+            for xx in range(-10,740,14):
+                wave=math.sin(xx*.026+t*(1.9 if storm else .9)+k)* (9 if storm else 4)
+                pts.append((xx,yy+wave))
+            d.line(pts,fill=(122,179,187) if night else (163,206,206),width=3 if storm else 2)
+        # jagged island / cliff foreground
+        d.polygon([(0,810),(70,755),(150,790),(225,700),(300,775),(390,715),(470,770),(570,685),(720,760),(720,H),(0,H)],
+                  fill=(61,70,78),outline=(25,30,39))
+        beam=None
+        if setting in ("island","island_final"):
+            beam=_lighthouse_cartoon(d,360,830,.88,t,True)
+        elif setting=="cliff":
+            _lighthouse_cartoon(d,560,760,.52,t,False)
+            d.polygon([(0,880),(160,835),(270,925),(390,845),(520,930),(720,865),(720,H),(0,H)],fill=(48,58,68))
+        elif setting=="landing":
+            # exposed landing, handrail and wind-bent rope
+            d.polygon([(0,870),(250,830),(720,895),(720,1040),(0,1010)],fill=(91,91,86),outline=(28,31,36))
+            for xx in range(25,730,115):
+                d.line((xx,820,xx+5,1000),fill=(43,42,42),width=9)
+            d.line((0,825,720,890),fill=(39,40,43),width=10)
+            d.arc((230,920,560,1110),10,290,fill=(190,174,140),width=8)
+        if beam:
+            im=Image.alpha_composite(im.convert("RGBA"),beam).convert("RGB")
+        if storm:
+            rain=Image.new("RGBA",(W,H),(0,0,0,0)); rd=ImageDraw.Draw(rain)
+            for k in range(120):
+                xx=(k*67+int(t*260))%W; yy=(k*113+int(t*420))%H
+                rd.line((xx,yy,xx-12,yy+33),fill=(194,214,220,125),width=2)
+            im=Image.alpha_composite(im.convert("RGBA"),rain).convert("RGB")
+
+    # soft cinematic edge shading while keeping the clean illustrated look
+    shade=Image.new("RGBA",(W,H),(0,0,0,0)); sd=ImageDraw.Draw(shade)
+    sd.rectangle((0,0,W,H),outline=(10,16,30,28),width=48)
+    return Image.alpha_composite(im.convert("RGBA"),shade).convert("RGB")
+
+def draw_character(d,ch,t,seed=0):
+    x=float(ch.get("x",360)); feet=float(ch.get("y",1190))
+    action=ch.get("action","look"); emotion=ch.get("emotion","neutral")
+    phase=seed*1.7
+    bob=math.sin(t*3.1+phase)*5
+    stride=math.sin(t*6.4+phase)*30 if action=="walk" else math.sin(t*2.5+phase)*5
+    x+=math.sin(t*.7+phase)*9 if action=="walk" else 0
+    # legs: long, thin, expressive stick limbs
+    hip_y=feet-245+bob
+    for side in (-1,1):
+        hip=(x+side*25,hip_y)
+        knee=(x+side*42+side*stride*.55,feet-112+abs(stride)*.12)
+        ankle=(x+side*38+side*stride,feet-20)
+        d.line((hip,knee,ankle),fill=(18,19,23),width=11,joint="curve")
+        # small shoes
+        d.line((ankle,(ankle[0]+(17 if side>0 else -17),ankle[1]+2)),fill=(18,19,23),width=13)
+    # tapered white body
+    top=feet-555+bob; bottom=feet-235+bob
+    torso=[(x-28,top),(x+28,top),(x+58,bottom),(x-58,bottom)]
+    d.polygon(torso,fill=(250,249,245),outline=(17,19,23))
+    d.line((x-28,top,x-58,bottom),fill=(17,19,23),width=8)
+    d.line((x+28,top,x+58,bottom),fill=(17,19,23),width=8)
+    # arms swing and gesture according to the acting beat
+    for side in (-1,1):
+        shoulder=(x+side*26,feet-520+bob)
+        swing=math.sin(t*4.4+phase+side)*22
+        if action=="point" and side==1:
+            elbow=(x+95,feet-490+bob); hand=(x+160,feet-520+bob)
+        elif action=="search" and side==1:
+            elbow=(x+85,feet-420+bob); hand=(x+118,feet-360+bob)
+        elif action=="talk" and side==1:
+            elbow=(x+83,feet-455+bob+swing*.2); hand=(x+120,feet-520+bob+swing*.35)
+        elif action=="scared":
+            elbow=(x+side*76,feet-590+bob); hand=(x+side*87,feet-650+bob)
+        else:
+            elbow=(x+side*(70+swing*.35),feet-430+bob)
+            hand=(x+side*(80+swing*.5),feet-340+bob)
+        d.line((shoulder,elbow,hand),fill=(18,19,23),width=10,joint="curve")
+        d.ellipse((hand[0]-9,hand[1]-9,hand[0]+9,hand[1]+9),fill=(18,19,23))
+    # large oval head - key feature of the supplied animation
+    hx=x+math.sin(t*1.8+phase)*3
+    hy=feet-690+bob
+    d.ellipse((hx-106,hy-125,hx+106,hy+125),fill=(250,249,245),outline=(17,19,23),width=9)
+    # optional simple hair/cap details
+    hair=ch.get("hair","none")
+    if hair=="dark":
+        d.pieslice((hx-108,hy-132,hx+105,hy+38),180,335,fill=(29,30,35),outline=(17,19,23),width=5)
+        d.polygon([(hx-98,hy-65),(hx-42,hy-130),(hx+45,hy-132),(hx+5,hy-78)],fill=(29,30,35))
+    elif hair=="cap":
+        d.arc((hx-92,hy-142,hx+92,hy+6),180,360,fill=(29,31,38),width=23)
+        d.line((hx-100,hy-93,hx+100,hy-93),fill=(29,31,38),width=18)
+    # eyebrows + large expressive oval eyes
+    eye_y=hy-16
+    for side in (-1,1):
+        ex=hx+side*39
+        if emotion in ("worried","scared","surprised"):
+            d.line((ex-18,hy-65,ex+14,hy-78),fill=(18,19,23),width=8)
+        elif emotion=="angry":
+            d.line((ex-18,hy-77,ex+16,hy-62),fill=(18,19,23),width=8)
+        else:
+            d.arc((ex-20,hy-85,ex+20,hy-55),180,350,fill=(18,19,23),width=6)
+        blink=(t+phase*0.4)%4.5<.12
+        if blink:
+            d.line((ex-16,eye_y,ex+16,eye_y),fill=(18,19,23),width=8)
+        else:
+            d.ellipse((ex-16,eye_y-25,ex+16,eye_y+26),fill=(11,12,16))
+            if emotion=="scared":
+                d.ellipse((ex-5,eye_y-13,ex+4,eye_y-4),fill=(255,255,255))
+    # mouth by expression
+    if emotion in ("scared","surprised"):
+        d.ellipse((hx-15,hy+54,hx+15,hy+90),fill=(45,25,30),outline=(18,19,23),width=4)
+    elif emotion in ("worried","sad"):
+        d.arc((hx-28,hy+57,hx+28,hy+100),205,335,fill=(18,19,23),width=7)
+    elif action=="talk":
+        d.ellipse((hx-20,hy+60,hx+20,hy+83),fill=(40,24,28),outline=(18,19,23),width=3)
+    else:
+        d.line((hx-20,hy+75,hx+20,hy+75),fill=(18,19,23),width=6)
+    # tiny nose mark only where the expression needs it
+    if emotion=="worried":
+        d.ellipse((hx-4,hy+33,hx+4,hy+41),fill=(70,65,62))
+
+def current_caption(words,elapsed):
+    if not words: return ""
+    active=""
+    for item in words:
+        if item.get("start",0)<=elapsed: active=item.get("text","")
+        else: break
+    return active.strip()
+
+def draw_overlays(im,story,scene_index,caption,total_scenes):
+    d=ImageDraw.Draw(im)
+    # Persistent rounded title banner, like the supplied reference clip.
+    title=story.get("title","A MYSTERY STORY").replace("THE LIGHTHOUSE THAT WENT SILENT","THE LIGHT THAT WENT SILENT")
+    if len(title)>38: title=title[:38]
+    _rr(d,(36,58,684,150),(255,255,252),(255,255,252),15,0)
+    d.text((360,104),title,font=font(25,False),fill=(24,27,32),anchor="mm")
+    # Word-by-word narration subtitle with a bold dark outline.
+    if caption:
+        f=font(42)
+        b=d.textbbox((0,0),caption,font=f,stroke_width=5)
+        x=(W-(b[2]-b[0]))//2
+        y=935
+        d.text((x,y),caption,font=f,fill=(255,255,255),stroke_width=6,stroke_fill=(16,17,21))
+    return im
