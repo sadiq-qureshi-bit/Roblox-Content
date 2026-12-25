@@ -52,7 +52,7 @@ def clear():
 
 def setup_world(night=False):
     sc=bpy.context.scene
-    sc.render.engine='BLENDER_EEVEE_NEXT'
+    sc.render.engine='BLENDER_EEVEE_NEXT' if bpy.app.version >= (4,2,0) else 'BLENDER_EEVEE'
     sc.eevee.taa_render_samples=32
     sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.resolution_percentage=100
     sc.render.image_settings.file_format='PNG'; sc.render.film_transparent=False
@@ -69,9 +69,11 @@ def character(name, x, y, mood, idx, duration):
         o=cube(label,(x+loc[0],y+loc[1],loc[2]),scale,material,bevel); o.parent=root; o.matrix_parent_inverse=root.matrix_world.inverted(); return o
     # Blocky but polished toy-like Roblox proportions.
     part("torso",(0,0,1.85),(1.05,.55,1.18),shirt,.16)
+    limbs=[]
     for side in (-1,1):
         leg=part("leg",(side*.27,0,.62),(.38,.48,1.05),BLUE,.1)
         arm=part("sleeve",(side*.72,0,2.0),(.36,.48,.92),shirt,.14)
+        limbs.append((arm,leg,side))
         arm.rotation_euler[1]=side*.08
         part("hand",(side*.73,-.015,1.48),(.29,.34,.3),SKIN,.12)
         # expressive eyes, brows and cheeks on the front face
@@ -89,10 +91,16 @@ def character(name, x, y, mood, idx, duration):
     # Hair cap and side locks
     hair=mat("hair_"+str(idx),(.055,.035,.025) if idx%2==0 else (.22,.1,.035))
     part("hair",(0,.005,3.2),(.98,.74,.2),hair,.12)
-    # Character motion: breathing bob + alternating arm/leg swing.
-    for f in (1, max(2,int(duration*FPS))):
-        root.location.z=.025 if f%2 else 0
-        root.keyframe_insert(data_path="location",frame=f)
+    # Character motion: breathing bob + alternating arm and leg swing.
+    end=max(2,int(duration*FPS)); mid=max(2,end//2)
+    for f,bob in ((1,0),(mid,.055),(end,0)):
+        root.location.z=bob; root.keyframe_insert(data_path="location",frame=f)
+    for arm,leg,side in limbs:
+        for f,phase in ((1,0),(mid,side*.24),(end,0)):
+            arm.rotation_euler[1]=side*.08+phase
+            arm.keyframe_insert(data_path="rotation_euler",frame=f)
+            leg.rotation_euler[1]=-phase*.55
+            leg.keyframe_insert(data_path="rotation_euler",frame=f)
     if root.animation_data and root.animation_data.action:
         for fc in root.animation_data.action.fcurves:
             for k in fc.keyframe_points:k.interpolation='SINE'
