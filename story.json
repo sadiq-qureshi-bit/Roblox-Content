@@ -30,9 +30,36 @@
       "shot": "push",
       "weather": "wind",
       "characters": [
-        {"id":"james","x":145,"y":885,"coat":"#b7b7bf","hat":"#30323b","emotion":"calm","action":"talk"},
-        {"id":"thomas","x":360,"y":885,"coat":"#526f69","hat":"#252d34","emotion":"neutral","action":"look"},
-        {"id":"donald","x":575,"y":885,"coat":"#98754f","hat":"#34313a","emotion":"calm","action":"look"}
+        {
+          "id": "james",
+          "x": 145,
+          "y": 1190,
+          "coat": "#b7b7bf",
+          "hat": "#30323b",
+          "emotion": "calm",
+          "action": "talk",
+          "hair": "dark"
+        },
+        {
+          "id": "thomas",
+          "x": 360,
+          "y": 1190,
+          "coat": "#526f69",
+          "hat": "#252d34",
+          "emotion": "neutral",
+          "action": "look",
+          "hair": "none"
+        },
+        {
+          "id": "donald",
+          "x": 575,
+          "y": 1190,
+          "coat": "#98754f",
+          "hat": "#34313a",
+          "emotion": "calm",
+          "action": "look",
+          "hair": "cap"
+        }
       ],
       "action": "The keepers quietly tend the light, then the room falls into darkness."
     },
@@ -52,7 +79,16 @@
       "shot": "wide",
       "weather": "fog",
       "characters": [
-        {"id":"captain","x":495,"y":900,"coat":"#344b68","hat":"#202b39","emotion":"concerned","action":"look"}
+        {
+          "id": "captain",
+          "x": 495,
+          "y": 1190,
+          "coat": "#344b68",
+          "hat": "#202b39",
+          "emotion": "concerned",
+          "action": "look",
+          "hair": "cap"
+        }
       ],
       "action": "The Hesperus approaches the island; a search signal flashes, but the shore remains still."
     },
@@ -63,7 +99,16 @@
       "shot": "push",
       "weather": "wind",
       "characters": [
-        {"id":"moore","x":255,"y":890,"coat":"#3b5f87","hat":"#202b39","emotion":"worried","action":"search"}
+        {
+          "id": "moore",
+          "x": 255,
+          "y": 1190,
+          "coat": "#3b5f87",
+          "hat": "#202b39",
+          "emotion": "worried",
+          "action": "search",
+          "hair": "dark"
+        }
       ],
       "action": "Moore cautiously enters the silent quarters and looks from the beds to the stopped clock."
     },
@@ -92,7 +137,16 @@
       "shot": "wide",
       "weather": "storm",
       "characters": [
-        {"id":"keeper_silhouette","x":350,"y":835,"coat":"#50545d","hat":"#252a32","emotion":"worried","action":"walk"}
+        {
+          "id": "keeper_silhouette",
+          "x": 350,
+          "y": 1190,
+          "coat": "#50545d",
+          "hat": "#252a32",
+          "emotion": "worried",
+          "action": "walk",
+          "hair": "cap"
+        }
       ],
       "action": "A distant, non-detailed reenactment silhouette approaches the exposed landing as waves crash below."
     },
