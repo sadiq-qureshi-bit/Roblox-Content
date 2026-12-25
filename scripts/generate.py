@@ -1,77 +1,52 @@
-import json, os, re, subprocess, sys
-from faster_whisper import WhisperModel
+import asyncio
+import json
+import subprocess
+from pathlib import Path
+import edge_tts
 
-AUDIO = "Roblox 1.mp3"
-os.makedirs("tmp", exist_ok=True)
+ROOT=Path(__file__).resolve().parents[1]
+TMP=ROOT/"tmp"
+VOICE="en-US-AndrewNeural"
 
-# Transcribe the narration with word-level timestamps.
-model = WhisperModel("tiny.en", device="cpu", compute_type="int8")
-segments, info = model.transcribe(AUDIO, word_timestamps=True, vad_filter=True)
-words = []
-for seg in segments:
-    for w in (seg.words or []):
-        token = (w.word or "").strip()
-        if token:
-            words.append({"start": float(w.start), "end": float(w.end), "text": token})
+def duration(path):
+    result=subprocess.run(
+        ["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(path)],
+        check=True,capture_output=True,text=True
+    )
+    return max(.1,float(result.stdout.strip()))
 
-if not words:
-    raise SystemExit("No speech could be transcribed from Roblox 1.mp3")
+async def synthesize(text,voice,output):
+    events=[]
+    communicate=edge_tts.Communicate(text,voice,rate="-4%",pitch="-2Hz",boundary="WordBoundary")
+    with output.open("wb") as audio:
+        async for message in communicate.stream():
+            if message["type"]=="audio": audio.write(message["data"])
+            elif message["type"]=="WordBoundary":
+                events.append({"start":message["offset"]/10_000_000,"text":message["text"]})
+    if not output.exists() or output.stat().st_size<1024:
+        raise RuntimeError(f"Narration audio was not generated: {text[:50]}")
+    return events
 
-# Build short scene groups, ending at sentence punctuation or after ~7 seconds.
-groups, current = [], []
-start = words[0]["start"]
-for w in words:
-    if current and (w["end"] - start >= 7.0 or re.search(r"[.!?][\"']?$", current[-1]["text"])):
-        groups.append(current)
-        current = []
-        start = w["start"]
-    current.append(w)
-if current:
-    groups.append(current)
+def main():
+    TMP.mkdir(exist_ok=True)
+    story=json.loads((ROOT/"story.json").read_text(encoding="utf-8"))
+    voice=story.get("voice",VOICE)
+    script_text="\n\n".join(scene["narration"] for scene in story["scenes"])
+    source_lines=[f"- {s['name']}: {s['url']}" for s in story.get("sources",[])]
+    if source_lines: script_text+="\n\nSOURCES\n"+"\n".join(source_lines)
+    (ROOT/"story_script.txt").write_text(script_text,encoding="utf-8")
 
-# Limit the scene count while retaining the complete narration.
-while len(groups) > 18:
-    idx = min(range(len(groups)-1), key=lambda i: (groups[i][-1]["end"]-groups[i][0]["start"]) + (groups[i+1][-1]["end"]-groups[i+1][0]["start"]))
-    groups[idx] += groups.pop(idx+1)
+    prepared=[]
+    for index,scene in enumerate(story["scenes"]):
+        narration=scene.get("narration","").strip()
+        if not narration: raise ValueError(f"Scene {index+1} has no narration")
+        audio=TMP/f"voice_{index:02d}.mp3"
+        print(f"Creating narration {index+1}/{len(story['scenes'])}",flush=True)
+        words=asyncio.run(synthesize(narration,voice,audio))
+        prepared.append({"audio":str(audio),"duration":duration(audio),"words":words,"scene":scene})
+    from render_2d import render_video
+    render_video(story,prepared,TMP)
+    print("Created video.mp4",flush=True)
 
-def visual(text, i):
-    t = text.lower()
-    if any(k in t for k in ["jail", "prison", "cell", "locked up", "arrest"]):
-        setting, shot = "jail", "push"
-    elif any(k in t for k in ["house", "mansion", "home", "room", "inside"]):
-        setting, shot = "mansion", "close"
-    elif any(k in t for k in ["gate", "entrance", "outside", "street", "town", "village", "city"]):
-        setting, shot = "gate", "wide"
-    else:
-        setting, shot = ("town" if i % 3 else "mansion"), ("pan" if i % 2 else "push")
-    mood = "shock" if any(k in t for k in ["suddenly", "strange", "mystery", "disappeared", "missing", "secret"]) else "sad"
-    if any(k in t for k in ["happy", "smiled", "celebrated"]): mood = "happy"
-    if any(k in t for k in ["angry", "shouted", "fight"]): mood = "angry"
-    cast = [["a", 0, 0, mood]]
-    if any(k in t for k in ["police", "officer", "detective"]):
-        cast = [["cop", 0, 0, mood], ["a", 2.2, 0.5, "shock"]]
-    elif any(k in t for k in ["man", "boy", "he", "his"]):
-        cast = [["mail", 0, 0, mood]]
-    elif any(k in t for k in ["woman", "girl", "she", "her"]):
-        cast = [["granny", 0, 0, mood]]
-    return {"text": text, "set": setting, "cast": cast, "shot": shot, "night": any(k in t for k in ["night", "midnight", "dark"])}
-
-scenes, word_meta = [], []
-for i, group in enumerate(groups):
-    text = " ".join(w["text"] for w in group).strip()
-    scenes.append(visual(text, i))
-    base = group[0]["start"]
-    word_meta.append({
-        "start": max(0.0, base - 0.08),
-        "end": group[-1]["end"] + 0.15,
-        "words": [[max(0.0, w["start"] - base), w["text"]] for w in group]
-    })
-
-story = {"title": "Real Mystery Story", "voice": "en-US-AndrewNeural", "scenes": scenes}
-with open("story.json", "w", encoding="utf-8") as f:
-    json.dump(story, f, ensure_ascii=False, indent=2)
-with open("tmp/scene_words.json", "w", encoding="utf-8") as f:
-    json.dump(word_meta, f)
-
-# Render the generated scenes as cinematic 3D Roblox-inspired animation.
-subprocess.run(["blender", "-b", "--python", "scripts/render_blender.py"], check=True)
+if __name__=="__main__":
+    main()
