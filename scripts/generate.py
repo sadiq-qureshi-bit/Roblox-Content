@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import subprocess
 from pathlib import Path
 import edge_tts
@@ -56,7 +57,17 @@ def main():
         prepared.append({"audio":str(audio),"duration":duration(audio),"words":words,"scene":scene})
     from render_2d import render_video
     render_video(story,prepared,TMP)
-    print("Created video.mp4",flush=True)
+    from audio_design import create_original_soundtrack
+    score=TMP/"original_soundtrack.wav"
+    create_original_soundtrack(story,prepared,score)
+    mixed=ROOT/"video_with_original_audio.mp4"
+    subprocess.run([
+        "ffmpeg","-v","error","-y","-i",str(ROOT/"video.mp4"),"-i",str(score),
+        "-filter_complex","[0:a]volume=1.0[voice];[1:a]volume=1.0[score];[voice][score]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.95[a]",
+        "-map","0:v:0","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-movflags","+faststart",str(mixed)
+    ],check=True)
+    os.replace(mixed,ROOT/"video.mp4")
+    print("Created video.mp4 with original narration, score and scene Foley",flush=True)
 
 if __name__=="__main__":
     main()

@@ -1,163 +1,156 @@
 {
-  "title": "THE LIGHTHOUSE THAT WENT SILENT",
+  "title": "THE MARY CELESTE MYSTERY",
   "series": "REAL MYSTERIES",
   "voice": "en-US-AndrewNeural",
   "fps": 24,
   "sources": [
     {
-      "name": "Northern Lighthouse Board – Flannan Isles historical account",
-      "url": "https://www.nlb.org.uk/history/flannan-isles/"
+      "name": "Smithsonian Magazine — An Abandoned Merchant Ship Was Discovered Floating in the Atlantic",
+      "url": "https://www.smithsonianmag.com/smart-news/an-abandoned-merchant-ship-was-discovered-floating-in-the-atlantic-1872-180985547/"
     },
     {
-      "name": "National Records of Scotland – Flannan Islands lighthouse disappearance",
-      "url": "https://www.nrscotland.gov.uk/learning-and-events/for-the-safety-of-all-scotlands-lighthouses/the-flannan-islands-lighthouse-a-disappearance"
+      "name": "Smithsonian Magazine — Abandoned Ship: The Mary Celeste",
+      "url": "https://www.smithsonianmag.com/history/abandoned-ship-the-mary-celeste-174488104/"
+    },
+    {
+      "name": "Government of Canada — The Odyssey of the Mary Celeste",
+      "url": "https://publications.gc.ca/collections/collection_2015/mdn-dnd/D12-19-8-9-eng.pdf"
     }
   ],
   "scenes": [
     {
-      "narration": "In December 1900, three keepers watched over a lonely lighthouse on Scotland's Flannan Isles.",
-      "setting": "island",
+      "narration": "On November seventh, eighteen seventy-two, the merchant brigantine Mary Celeste sailed from New York toward Genoa. Ten people were aboard.",
+      "setting": "ship_deck",
+      "mood": "mysterious",
+      "shot": "wide",
+      "weather": "clear",
+      "characters": [
+        {
+          "id": "captain_briggs",
+          "x": 220,
+          "y": 1190,
+          "emotion": "calm",
+          "action": "look",
+          "hair": "cap"
+        },
+        {
+          "id": "sarah_briggs",
+          "x": 505,
+          "y": 1190,
+          "emotion": "gentle",
+          "action": "look",
+          "hair": "dark"
+        }
+      ],
+      "action": "The Mary Celeste leaves the harbor as the camera glides along its wooden deck."
+    },
+    {
+      "narration": "Captain Benjamin Briggs travelled with his wife Sarah, their two-year-old daughter, and seven crew members. It was a routine Atlantic crossing.",
+      "setting": "ship_exterior",
+      "mood": "uneasy",
+      "shot": "pan",
+      "weather": "wind",
+      "characters": [
+        {
+          "id": "deckhand",
+          "x": 520,
+          "y": 1190,
+          "emotion": "neutral",
+          "action": "walk",
+          "hair": "none"
+        }
+      ],
+      "action": "The brigantine sails steadily over rolling Atlantic water."
+    },
+    {
+      "narration": "For days, the ship battled rough weather. The final surviving log entry was written on November twenty-fifth, near the Azores.",
+      "setting": "captain_cabin",
+      "mood": "tense",
+      "shot": "push",
+      "weather": "storm",
+      "characters": [
+        {
+          "id": "captain_briggs",
+          "x": 360,
+          "y": 1190,
+          "emotion": "worried",
+          "action": "talk",
+          "hair": "cap"
+        }
+      ],
+      "action": "The captain studies a map and writes in the ship's log as rain lashes the porthole."
+    },
+    {
+      "narration": "Then, in early December, the crew of another vessel, the Dei Gratia, spotted the Mary Celeste drifting alone across the ocean.",
+      "setting": "ship_exterior",
       "mood": "foreboding",
       "shot": "wide",
       "weather": "fog",
       "characters": [],
-      "action": "The camera glides toward the lighthouse as its beam sweeps slowly across the sea."
+      "action": "A second brigantine appears on the horizon and notices the drifting Mary Celeste."
     },
     {
-      "narration": "Their names were James Ducat, Thomas Marshall, and Donald McArthur. Then, on December fifteenth, the light went dark.",
-      "setting": "lamp_room",
-      "mood": "uneasy",
+      "narration": "They approached carefully, calling out. No one answered. When they climbed aboard, there was no sign of any person.",
+      "setting": "ship_deck",
+      "mood": "mysterious",
       "shot": "push",
-      "weather": "wind",
-      "characters": [
-        {
-          "id": "james",
-          "x": 145,
-          "y": 1190,
-          "coat": "#b7b7bf",
-          "hat": "#30323b",
-          "emotion": "calm",
-          "action": "talk",
-          "hair": "dark"
-        },
-        {
-          "id": "thomas",
-          "x": 360,
-          "y": 1190,
-          "coat": "#526f69",
-          "hat": "#252d34",
-          "emotion": "neutral",
-          "action": "look",
-          "hair": "none"
-        },
-        {
-          "id": "donald",
-          "x": 575,
-          "y": 1190,
-          "coat": "#98754f",
-          "hat": "#34313a",
-          "emotion": "calm",
-          "action": "look",
-          "hair": "cap"
-        }
-      ],
-      "action": "The keepers quietly tend the light, then the room falls into darkness."
-    },
-    {
-      "narration": "A passing steamer noticed the light was out near midnight. Its report reached the authorities only after the keepers were found missing.",
-      "setting": "steamer",
-      "mood": "tense",
-      "shot": "pan",
-      "weather": "night_storm",
-      "characters": [],
-      "action": "A ship moves across dark water while the lighthouse stays unlit in the distance."
-    },
-    {
-      "narration": "Eleven days later, the supply ship Hesperus arrived. No signal came from the island. No keeper appeared.",
-      "setting": "arrival",
-      "mood": "tense",
-      "shot": "wide",
       "weather": "fog",
       "characters": [
         {
-          "id": "captain",
-          "x": 495,
+          "id": "boarding_mate",
+          "x": 350,
           "y": 1190,
-          "coat": "#344b68",
-          "hat": "#202b39",
-          "emotion": "concerned",
+          "emotion": "surprised",
+          "action": "search",
+          "hair": "cap"
+        }
+      ],
+      "action": "A boarding sailor steps across the empty deck, looking from side to side."
+    },
+    {
+      "narration": "The ship was still afloat. Much of its cargo and supplies remained. But its lifeboat was gone, and the navigation papers were missing.",
+      "setting": "cargo_hold",
+      "mood": "uneasy",
+      "shot": "close",
+      "weather": "still",
+      "characters": [],
+      "action": "The camera moves past cargo barrels and untouched supplies toward an empty space where equipment should be."
+    },
+    {
+      "narration": "Inside, belongings were left behind. One pump had been taken apart, and water had gathered in the lower deck. What had frightened everyone away?",
+      "setting": "captain_cabin",
+      "mood": "mysterious",
+      "shot": "pan",
+      "weather": "wind",
+      "characters": [],
+      "action": "The camera studies a scattered chart, a dismantled pump detail, and personal belongings left in the cabin."
+    },
+    {
+      "narration": "An inquiry in Gibraltar found no proof of foul play. Later ideas included a faulty pump, rough seas, or fears about the cargo.",
+      "setting": "gibraltar_court",
+      "mood": "somber",
+      "shot": "push",
+      "weather": "still",
+      "characters": [
+        {
+          "id": "investigator",
+          "x": 355,
+          "y": 1190,
+          "emotion": "serious",
           "action": "look",
           "hair": "cap"
         }
       ],
-      "action": "The Hesperus approaches the island; a search signal flashes, but the shore remains still."
+      "action": "Investigators review papers in a quiet maritime hearing room."
     },
     {
-      "narration": "Assistant keeper Joseph Moore went ashore. The station was empty: doors closed, beds untouched, and the clock stopped.",
-      "setting": "quarters",
-      "mood": "uneasy",
-      "shot": "push",
-      "weather": "wind",
-      "characters": [
-        {
-          "id": "moore",
-          "x": 255,
-          "y": 1190,
-          "coat": "#3b5f87",
-          "hat": "#202b39",
-          "emotion": "worried",
-          "action": "search",
-          "hair": "dark"
-        }
-      ],
-      "action": "Moore cautiously enters the silent quarters and looks from the beds to the stopped clock."
-    },
-    {
-      "narration": "Yet the lamp was ready, the lens and machinery were clean, and the kitchen had been tidied.",
-      "setting": "lamp_room",
-      "mood": "mysterious",
-      "shot": "close",
-      "weather": "still",
-      "characters": [],
-      "action": "The camera studies the spotless lens, trimmed lamp, and orderly work surfaces."
-    },
-    {
-      "narration": "Two sets of outdoor clothes were missing. At the western landing, storm damage had torn railings loose and scattered ropes.",
-      "setting": "landing",
-      "mood": "storm",
-      "shot": "pan",
-      "weather": "storm",
-      "characters": [],
-      "action": "The camera moves over a damaged landing, broken railings, and ropes lying among the rocks."
-    },
-    {
-      "narration": "Investigators believed the men may have gone to check the landing—and been swept away by a huge wave.",
-      "setting": "cliff",
-      "mood": "storm",
-      "shot": "wide",
-      "weather": "storm",
-      "characters": [
-        {
-          "id": "keeper_silhouette",
-          "x": 350,
-          "y": 1190,
-          "coat": "#50545d",
-          "hat": "#252a32",
-          "emotion": "worried",
-          "action": "walk",
-          "hair": "cap"
-        }
-      ],
-      "action": "A distant, non-detailed reenactment silhouette approaches the exposed landing as waves crash below."
-    },
-    {
-      "narration": "But no one witnessed what happened. No trace of the men was found. Their exact fate remains unknown.",
-      "setting": "island_final",
+      "narration": "But none of these theories can be confirmed. The ten people were never found. The Mary Celeste sailed on, carrying its mystery into history.",
+      "setting": "ship_exterior",
       "mood": "somber",
       "shot": "pullback",
       "weather": "fog",
       "characters": [],
-      "action": "The lighthouse beam returns over the empty sea as the camera slowly pulls away."
+      "action": "The empty brigantine drifts into the mist as the camera slowly pulls away."
     }
   ]
 }

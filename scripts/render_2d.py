@@ -557,3 +557,178 @@ def draw_overlays(im,story,scene_index,caption,total_scenes):
         y=935
         d.text((x,y),caption,font=f,fill=(255,255,255),stroke_width=6,stroke_fill=(16,17,21))
     return im
+
+
+# --- Episode-specific illustrated maritime sets (Mary Celeste) ---
+def _mary_gradient(draw, top, bottom):
+    for yy in range(H):
+        f=yy/max(1,H-1)
+        draw.line((0,yy,W,yy),fill=tuple(int(top[i]*(1-f)+bottom[i]*f) for i in range(3)))
+
+def _mary_ship(draw,x,y,scale=1.0,small=False):
+    s=scale
+    # Wooden hull, two masts, pale sails and rigging.
+    draw.polygon([(x-220*s,y),(x+225*s,y),(x+170*s,y+92*s),(x-155*s,y+92*s)],
+                 fill=(48,43,43),outline=(18,20,27))
+    draw.line((x-190*s,y+25*s,x+190*s,y+25*s),fill=(165,121,77),width=max(3,int(8*s)))
+    for k in range(7):
+        xx=x-145*s+k*47*s
+        draw.ellipse((xx,y+43*s,xx+12*s,y+55*s),fill=(229,191,125))
+    masts=[(x-70*s,y-380*s),(x+65*s,y-330*s)]
+    for mx,my in masts:
+        draw.rectangle((mx-5*s,my,mx+5*s,y+7*s),fill=(40,37,38))
+        draw.line((mx,y-12*s,mx-122*s,y+18*s),fill=(38,38,42),width=max(2,int(3*s)))
+        draw.line((mx,y-12*s,mx+126*s,y+18*s),fill=(38,38,42),width=max(2,int(3*s)))
+    # Tall forward sail and square main sail.
+    draw.polygon([(x-70*s,y-360*s),(x-170*s,y-165*s),(x-76*s,y-165*s)],
+                 fill=(246,240,218),outline=(32,34,41))
+    draw.polygon([(x-57*s,y-335*s),(x+60*s,y-335*s),(x+58*s,y-172*s),(x-57*s,y-172*s)],
+                 fill=(250,246,227),outline=(32,34,41))
+    draw.polygon([(x+78*s,y-310*s),(x+190*s,y-140*s),(x+80*s,y-150*s)],
+                 fill=(236,231,214),outline=(32,34,41))
+    draw.line((x-70*s,y-380*s,x-70*s,y+5*s),fill=(36,35,40),width=max(3,int(7*s)))
+    draw.line((x+65*s,y-330*s,x+65*s,y+5*s),fill=(36,35,40),width=max(3,int(7*s)))
+    for xx in (-70,65):
+        draw.line((x+xx*s,y-345*s,x-230*s,y+20*s),fill=(78,72,70),width=max(1,int(2*s)))
+        draw.line((x+xx*s,y-345*s,x+230*s,y+20*s),fill=(78,72,70),width=max(1,int(2*s)))
+    # Small cabin
+    draw.rectangle((x-45*s,y-85*s,x+85*s,y),fill=(194,162,119),outline=(25,28,35),width=max(2,int(4*s)))
+    draw.rectangle((x-15*s,y-65*s,x+18*s,y-28*s),fill=(79,132,153),outline=(30,35,42),width=max(1,int(3*s)))
+
+def _mary_custom_background(scene,t):
+    setting=scene.get("setting")
+    weather=scene.get("weather","still")
+    storm=weather=="storm"
+    night=weather=="storm"
+    im=Image.new("RGB",(W,H)); d=ImageDraw.Draw(im)
+
+    if setting=="ship_deck":
+        _mary_gradient(d,(91,160,190),(224,215,184))
+        # Distant haze and horizon
+        d.ellipse((500,130,610,240),fill=(247,227,177))
+        d.rectangle((0,640,W,870),fill=(61,129,151))
+        for k in range(12):
+            yy=670+k*17
+            d.line((0,yy,W,yy+math.sin(t+k)*3),fill=(136,184,190),width=2)
+        # Ship's own mast and rigging behind the characters
+        d.line((380,120,380,1030),fill=(42,39,39),width=12)
+        d.line((380,170,85,900),fill=(52,48,47),width=3)
+        d.line((380,170,680,900),fill=(52,48,47),width=3)
+        d.polygon([(380,180),(205,670),(380,670)],fill=(245,239,219),outline=(37,38,42))
+        d.polygon([(395,250),(570,660),(395,660)],fill=(239,232,210),outline=(37,38,42))
+        # Foreground rail and richly colored planked deck
+        d.rectangle((0,900,W,H),fill=(139,91,61))
+        for xx in range(-220,1000,105):
+            d.line((360,900,xx,H),fill=(83,54,43),width=4)
+        for yy in (980,1080,1180):
+            d.line((0,yy,W,yy),fill=(91,57,43),width=5)
+        d.line((0,875,W,875),fill=(37,36,39),width=12)
+        for xx in (45,220,500,675):
+            d.line((xx,865,xx,1000),fill=(42,39,39),width=10)
+        d.line((0,900,W,900),fill=(190,150,105),width=6)
+
+    elif setting=="ship_exterior":
+        _mary_gradient(d,(34,50,78) if night else (93,164,193),(111,133,143) if night else (224,213,185))
+        for k in range(5):
+            xx=(k*175-int(t*8))%900-120
+            yy=130+(k%3)*80
+            col=(61,72,89) if night else (164,186,190)
+            d.ellipse((xx,yy,xx+210,yy+90),fill=col)
+            d.ellipse((xx+45,yy-35,xx+150,yy+70),fill=col)
+        if night:
+            d.ellipse((530,125,620,215),fill=(233,226,196))
+        d.rectangle((0,660,W,H),fill=(21,54,74) if storm or night else (57,132,155))
+        for k in range(18):
+            yy=680+k*32
+            pts=[]
+            for xx in range(-10,740,14):
+                pts.append((xx,yy+math.sin(xx*.025+t*1.5+k)* (10 if storm else 4)))
+            d.line(pts,fill=(132,181,188),width=3)
+        # The abandoned Mary Celeste, with the second ship distant when foggy.
+        _mary_ship(d,365,865,.88)
+        if weather=="fog":
+            _mary_ship(d,82,790,.30,True)
+        if storm:
+            for k in range(100):
+                xx=(k*73+int(t*260))%W
+                yy=(k*117+int(t*390))%H
+                d.line((xx,yy,xx-12,yy+30),fill=(190,211,220),width=2)
+        if weather=="fog":
+            fog=Image.new("RGBA",(W,H),(0,0,0,0)); fd=ImageDraw.Draw(fog)
+            for k in range(7):
+                yy=360+k*75+math.sin(t*.45+k)*12
+                fd.ellipse((-120,yy-35,850,yy+48),fill=(217,224,220,30))
+            im=Image.alpha_composite(im.convert("RGBA"),fog.filter(ImageFilter.GaussianBlur(18))).convert("RGB")
+
+    elif setting=="cargo_hold":
+        _mary_gradient(d,(91,67,56),(42,40,43))
+        d.rectangle((0,100,W,900),fill=(119,79,55))
+        for xx in (35,220,500,690):
+            d.rectangle((xx,90,xx+26,965),fill=(69,47,39),outline=(28,27,31),width=4)
+        d.rectangle((0,920,W,H),fill=(96,62,45))
+        for yy in (1010,1120,1210):
+            d.line((0,yy,W,yy),fill=(43,34,31),width=5)
+        # Cargo barrels: sealed, labelled only by simple bands, no legible text.
+        for row,yy in enumerate((450,690,825)):
+            for col,xx in enumerate((110,300,500,650)):
+                rad=68 if row==0 else 61
+                _rr(d,(xx-rad,yy-110,xx+rad,yy+110),(132,84,50),(35,31,31),22,6)
+                d.ellipse((xx-rad,yy-112,xx+rad,yy-75),fill=(178,126,77),outline=(35,31,31),width=5)
+                d.line((xx-rad+5,yy-50,xx+rad-5,yy-50),fill=(61,46,38),width=9)
+                d.line((xx-rad+5,yy+55,xx+rad-5,yy+55),fill=(61,46,38),width=9)
+        # Pump housing at the side
+        _rr(d,(30,170,215,390),(77,81,81),(28,31,35),18,6)
+        d.line((118,205,118,345),fill=(194,194,181),width=13)
+        d.line((70,250,170,250),fill=(194,194,181),width=10)
+        d.ellipse((98,185,138,225),fill=(210,207,189),outline=(32,35,38),width=4)
+
+    elif setting=="captain_cabin":
+        _mary_gradient(d,(117,90,70),(64,49,43))
+        # plank walls and porthole looking onto the water
+        for yy in (160,310,470,630,790):
+            d.line((0,yy,W,yy),fill=(48,39,37),width=7)
+        d.ellipse((495,180,675,360),fill=(78,145,165),outline=(34,33,35),width=13)
+        d.ellipse((517,202,653,338),outline=(189,160,117),width=6)
+        d.line((585,205,585,338),fill=(191,163,120),width=6)
+        d.line((505,270,665,270),fill=(191,163,120),width=6)
+        # map table and an open logbook
+        _rr(d,(75,700,650,890),(105,70,49),(31,28,29),16,7)
+        d.rectangle((185,665,545,785),fill=(221,207,169),outline=(45,39,34),width=5)
+        d.line((365,672,365,780),fill=(99,73,55),width=4)
+        for yy in (700,725,750):
+            d.line((210,yy,335,yy+5),fill=(130,105,77),width=3)
+            d.line((395,yy,515,yy-4),fill=(130,105,77),width=3)
+        # hanging lantern
+        d.line((140,90,140,280),fill=(33,30,29),width=7)
+        _rr(d,(105,265,175,355),(237,186,93),(39,33,31),10,5)
+        d.ellipse((120,280,160,340),fill=(255,226,151))
+
+    elif setting=="gibraltar_court":
+        _mary_gradient(d,(150,162,166),(81,87,96))
+        # tall arched wall and timber hearing bench
+        for xx in (75,290,505):
+            d.arc((xx,105,xx+145,420),180,360,fill=(226,218,196),width=18)
+            d.rectangle((xx,260,xx+145,760),fill=(126,133,135))
+        d.rectangle((0,790,W,H),fill=(110,77,55))
+        _rr(d,(55,680,665,940),(93,64,48),(37,32,30),20,7)
+        for xx in (120,285,455,600):
+            d.line((xx,880,xx,1090),fill=(44,38,36),width=13)
+        # case papers
+        d.rectangle((190,625,525,775),fill=(232,222,194),outline=(49,41,35),width=5)
+        for yy in (655,685,715):
+            d.line((215,yy,490,yy+4),fill=(118,101,79),width=3)
+
+    else:
+        return None
+
+    # Consistent illustrated vignette
+    vignette=Image.new("RGBA",(W,H),(0,0,0,0)); vd=ImageDraw.Draw(vignette)
+    vd.rectangle((0,0,W,H),outline=(10,14,25,34),width=42)
+    return Image.alpha_composite(im.convert("RGBA"),vignette).convert("RGB")
+
+_PRE_MARY_DRAW_SCENE_BACKGROUND=draw_scene_background
+def draw_scene_background(scene,t):
+    custom=_mary_custom_background(scene,t)
+    if custom is not None:
+        return custom
+    return _PRE_MARY_DRAW_SCENE_BACKGROUND(scene,t)
