@@ -1,0 +1,40 @@
+name: Create 2D Mystery Story Animation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow edge-tts
+      - name: Generate original narration and 2D animation
+        run: python scripts/generate.py
+      - name: Upload finished video and story script
+        uses: actions/upload-artifact@v4
+        with:
+          name: mystery-story-animation
+          path: |
+            video.mp4
+            story_script.txt
+            story.json
+          if-no-files-found: error
