@@ -1,22 +1,109 @@
 {
- "title": "The Man Who Owned The Only Fan",
- "voice": "en-US-AndrewNeural",
- "scenes": [
- {"text":"In the summer of this very strange year, the town of Maple Hollow got so hot that the mailman melted into his own mailbag.","set":"town","cast":[["mail",0,0,"sad"],["granny",-2.6,1.5,"shock"]],"shot":"wide","fx":"heat"},
- {"text":"And there was only one fan left in the entire town.","set":"town","cast":[],"props":["fan"],"shot":"push","sign":""},
- {"text":"It belonged to Reginald Puff, the richest and sweatiest man alive.","set":"mansion","cast":[["rich",0,0,"happy"]],"shot":"close","fx":"stars"},
- {"text":"Reginald had one rule. Nobody touches the breeze.","set":"mansion","cast":[["rich",0,0,"angry"]],"shot":"push"},
- {"text":"He locked the fan behind a golden gate, with a guard dog named Biscuit.","set":"gate","cast":[["rich",1.8,2.5,"happy"]],"props":["dog","fan"],"shot":"wide"},
- {"text":"Then he put up a sign. One gust of wind, one million dollars.","set":"town","cast":[],"shot":"close_sign","sign":"ONE GUST|$1,000,000"},
- {"text":"The people lined up anyway. They had no money, and they smelled like warm cheese.","set":"town","cast":[["a",-2.4,0,"sad"],["b",0,0.5,"sad"],["c",2.4,0,"sad"],["d",-1.2,3,"shock"],["e",1.4,3,"sad"]],"shot":"pan","fx":"heat"},
- {"text":"That is when Officer Dot had an idea. A terrible one.","set":"town","cast":[["cop",0,0,"happy"]],"shot":"close"},
- {"text":"At midnight, she tiptoed past the gate with a sausage.","set":"gate","cast":[["cop",-1.8,-1,"shock"]],"props":["dog"],"shot":"pan","night":true},
- {"text":"Biscuit took the sausage. Then Biscuit took her hat. Then Biscuit called for backup.","set":"gate","cast":[["cop",0,-0.5,"shock"]],"props":["dog"],"shot":"shake","night":true},
- {"text":"By morning, Officer Dot was sitting in jail for stealing air.","set":"jail","cast":[["cop",0,0,"sad"]],"shot":"push"},
- {"text":"But the town was not finished. Every single person grabbed a paper plate.","set":"town","cast":[["a",-2.4,0,"angry"],["b",0,0,"angry"],["c",2.4,0,"angry"],["granny",-1.2,3,"angry"],["mail",1.4,3,"angry"]],"shot":"push"},
- {"text":"Three hundred plates started flapping at once, and the wind blew so hard that Reginald's wig flew to another state.","set":"mansion","cast":[["rich_bald",0,0,"shock"]],"shot":"shake","fx":"wind"},
- {"text":"Reginald cried. Not because of the wig. Because nobody needed his fan anymore.","set":"mansion","cast":[["rich_bald",0,0,"cry"]],"shot":"close"},
- {"text":"So the town did something nice. They handed him a paper plate, and told him to start flapping.","set":"town","cast":[["rich_bald",0,0,"happy"],["cop",-2.3,0.5,"happy"],["granny",2.3,0.5,"happy"]],"shot":"wide","fx":"stars"},
- {"text":"Follow for part two, because Biscuit just bought the air conditioner.","set":"gate","cast":[],"props":["dog"],"shot":"push","fx":"stars"}
- ]
+  "title": "THE LIGHTHOUSE THAT WENT SILENT",
+  "series": "REAL MYSTERIES",
+  "voice": "en-US-AndrewNeural",
+  "fps": 24,
+  "sources": [
+    {
+      "name": "Northern Lighthouse Board – Flannan Isles historical account",
+      "url": "https://www.nlb.org.uk/history/flannan-isles/"
+    },
+    {
+      "name": "National Records of Scotland – Flannan Islands lighthouse disappearance",
+      "url": "https://www.nrscotland.gov.uk/learning-and-events/for-the-safety-of-all-scotlands-lighthouses/the-flannan-islands-lighthouse-a-disappearance"
+    }
+  ],
+  "scenes": [
+    {
+      "narration": "In December 1900, three keepers watched over a lonely lighthouse on Scotland's Flannan Isles.",
+      "setting": "island",
+      "mood": "foreboding",
+      "shot": "wide",
+      "weather": "fog",
+      "characters": [],
+      "action": "The camera glides toward the lighthouse as its beam sweeps slowly across the sea."
+    },
+    {
+      "narration": "Their names were James Ducat, Thomas Marshall, and Donald McArthur. Then, on December fifteenth, the light went dark.",
+      "setting": "lamp_room",
+      "mood": "uneasy",
+      "shot": "push",
+      "weather": "wind",
+      "characters": [
+        {"id":"james","x":145,"y":885,"coat":"#b7b7bf","hat":"#30323b","emotion":"calm","action":"talk"},
+        {"id":"thomas","x":360,"y":885,"coat":"#526f69","hat":"#252d34","emotion":"neutral","action":"look"},
+        {"id":"donald","x":575,"y":885,"coat":"#98754f","hat":"#34313a","emotion":"calm","action":"look"}
+      ],
+      "action": "The keepers quietly tend the light, then the room falls into darkness."
+    },
+    {
+      "narration": "A passing steamer noticed the light was out near midnight. Its report reached the authorities only after the keepers were found missing.",
+      "setting": "steamer",
+      "mood": "tense",
+      "shot": "pan",
+      "weather": "night_storm",
+      "characters": [],
+      "action": "A ship moves across dark water while the lighthouse stays unlit in the distance."
+    },
+    {
+      "narration": "Eleven days later, the supply ship Hesperus arrived. No signal came from the island. No keeper appeared.",
+      "setting": "arrival",
+      "mood": "tense",
+      "shot": "wide",
+      "weather": "fog",
+      "characters": [
+        {"id":"captain","x":495,"y":900,"coat":"#344b68","hat":"#202b39","emotion":"concerned","action":"look"}
+      ],
+      "action": "The Hesperus approaches the island; a search signal flashes, but the shore remains still."
+    },
+    {
+      "narration": "Assistant keeper Joseph Moore went ashore. The station was empty: doors closed, beds untouched, and the clock stopped.",
+      "setting": "quarters",
+      "mood": "uneasy",
+      "shot": "push",
+      "weather": "wind",
+      "characters": [
+        {"id":"moore","x":255,"y":890,"coat":"#3b5f87","hat":"#202b39","emotion":"worried","action":"search"}
+      ],
+      "action": "Moore cautiously enters the silent quarters and looks from the beds to the stopped clock."
+    },
+    {
+      "narration": "Yet the lamp was ready, the lens and machinery were clean, and the kitchen had been tidied.",
+      "setting": "lamp_room",
+      "mood": "mysterious",
+      "shot": "close",
+      "weather": "still",
+      "characters": [],
+      "action": "The camera studies the spotless lens, trimmed lamp, and orderly work surfaces."
+    },
+    {
+      "narration": "Two sets of outdoor clothes were missing. At the western landing, storm damage had torn railings loose and scattered ropes.",
+      "setting": "landing",
+      "mood": "storm",
+      "shot": "pan",
+      "weather": "storm",
+      "characters": [],
+      "action": "The camera moves over a damaged landing, broken railings, and ropes lying among the rocks."
+    },
+    {
+      "narration": "Investigators believed the men may have gone to check the landing—and been swept away by a huge wave.",
+      "setting": "cliff",
+      "mood": "storm",
+      "shot": "wide",
+      "weather": "storm",
+      "characters": [
+        {"id":"keeper_silhouette","x":350,"y":835,"coat":"#50545d","hat":"#252a32","emotion":"worried","action":"walk"}
+      ],
+      "action": "A distant, non-detailed reenactment silhouette approaches the exposed landing as waves crash below."
+    },
+    {
+      "narration": "But no one witnessed what happened. No trace of the men was found. Their exact fate remains unknown.",
+      "setting": "island_final",
+      "mood": "somber",
+      "shot": "pullback",
+      "weather": "fog",
+      "characters": [],
+      "action": "The lighthouse beam returns over the empty sea as the camera slowly pulls away."
+    }
+  ]
 }
