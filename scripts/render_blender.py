@@ -61,8 +61,6 @@ def setup_world(night=False):
     light("large warm key",(-6,-8,10),1450,(1.0,.76,.56),7)
     light("cool fill",(7,-4,6),900,(.42,.65,1.0),6)
     light("rim light",(0,5,8),1800,(1.0,.42,.18),5)
-    sc.camera.data.lens=48; sc.camera.data.dof.use_dof=True
-    sc.camera.data.dof.aperture_fstop=5.6
 
 def character(name, x, y, mood, idx, duration):
     shirt=PALETTE[idx%len(PALETTE)]
